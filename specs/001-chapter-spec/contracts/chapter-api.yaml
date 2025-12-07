@@ -1,0 +1,84 @@
+# API Contract: ROS 2 Chapter Interactive Elements
+
+# For documentation chapters that might have interactive elements
+# such as code playgrounds, simulation viewers, or example runners
+
+openapi: 3.0.0
+info:
+  title: AI-NATIVE_BOOK Chapter API
+  version: 1.0.0
+  description: API for interactive elements in the ROS 2 chapter
+
+paths:
+  /api/chapter/ros2/examples/{exampleId}/run:
+    post:
+      summary: Run a ROS 2 example from the chapter
+      parameters:
+        - name: exampleId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the example to run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                parameters:
+                  type: object
+                  description: Configuration parameters for the example
+      responses:
+        '200':
+          description: Example executed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success, error]
+                  output:
+                    type: string
+                    description: Execution output
+                  duration:
+                    type: number
+                    description: Execution time in seconds
+        '400':
+          description: Invalid example ID or parameters
+        '500':
+          description: Execution error
+
+  /api/chapter/ros2/concepts/{conceptId}:
+    get:
+      summary: Get detailed information about a ROS 2 concept
+      parameters:
+        - name: conceptId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the ROS 2 concept
+      responses:
+        '200':
+          description: Concept information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  concept:
+                    type: string
+                  definition:
+                    type: string
+                  examples:
+                    type: array
+                    items:
+                      type: string
+                  related_concepts:
+                    type: array
+                    items:
+                      type: string

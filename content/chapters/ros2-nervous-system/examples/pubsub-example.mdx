@@ -1,0 +1,346 @@
+---
+title: Basic Publisher-Subscriber Example
+sidebar_position: 4
+description: Complete example of ROS 2 publisher and subscriber nodes
+---
+
+# Basic Publisher-Subscriber Example
+
+## Overview
+
+This example demonstrates the fundamental ROS 2 communication pattern: publisher-subscriber. We'll create two nodes - a publisher that sends messages and a subscriber that receives them.
+
+## Python Implementation
+
+### Publisher Node (talker.py)
+
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+
+class TalkerNode(Node):
+    """
+    A ROS 2 publisher node that sends messages to a topic.
+    This represents the "publisher" side of the publish-subscribe pattern.
+    """
+
+    def __init__(self):
+        super().__init__('talker')
+
+        # Create a publisher for the 'chatter' topic with String messages
+        # The third parameter (10) is the queue size
+        self.publisher = self.create_publisher(String, 'chatter', 10)
+
+        # Create a timer to publish messages every 0.5 seconds
+        timer_period = 0.5  # seconds
+        self.timer = self.create_timer(timer_period, self.timer_callback)
+
+        # Counter to make each message unique
+        self.i = 0
+
+        self.get_logger().info('Talker node initialized')
+
+    def timer_callback(self):
+        """Callback function that executes every timer tick"""
+        # Create a new String message
+        msg = String()
+        msg.data = f'Hello World: {self.i}'
+
+        # Publish the message to the 'chatter' topic
+        self.publisher.publish(msg)
+
+        # Log the published message
+        self.get_logger().info(f'Publishing: "{msg.data}"')
+
+        # Increment the counter
+        self.i += 1
+
+
+def main(args=None):
+    """Main function to run the talker node"""
+    rclpy.init(args=args)
+
+    talker = TalkerNode()
+
+    try:
+        # Spin the node to process callbacks
+        rclpy.spin(talker)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        # Clean up
+        talker.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+### Subscriber Node (listener.py)
+
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+
+class ListenerNode(Node):
+    """
+    A ROS 2 subscriber node that receives messages from a topic.
+    This represents the "subscriber" side of the publish-subscribe pattern.
+    """
+
+    def __init__(self):
+        super().__init__('listener')
+
+        # Create a subscription to the 'chatter' topic
+        # When messages arrive, they will be processed by listener_callback
+        self.subscription = self.create_subscription(
+            String,
+            'chatter',
+            self.listener_callback,
+            10)  # queue size
+
+        # Prevent unused variable warning
+        self.subscription  # type: ignore
+
+        self.get_logger().info('Listener node initialized')
+
+    def listener_callback(self, msg):
+        """Callback function that executes when a message is received"""
+        # Log the received message
+        self.get_logger().info(f'I heard: "{msg.data}"')
+
+
+def main(args=None):
+    """Main function to run the listener node"""
+    rclpy.init(args=args)
+
+    listener = ListenerNode()
+
+    try:
+        # Spin the node to process incoming messages
+        rclpy.spin(listener)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        # Clean up
+        listener.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## C++ Implementation
+
+### Publisher Node (talker.cpp)
+
+```cpp
+#include <chrono>
+#include <functional>
+#include <memory>
+#include <string>
+
+#include "rclcpp/rclcpp.hpp"
+#include "std_msgs/msg/string.hpp"
+
+using namespace std::chrono_literals;
+
+class Talker : public rclcpp::Node
+{
+public:
+    Talker()
+    : Node("talker"), count_(0)
+    {
+        // Create a publisher for the 'chatter' topic with String messages
+        publisher_ = this->create_publisher<std_msgs::msg::String>("chatter", 10);
+
+        // Create a timer to publish messages every 500ms
+        timer_ = this->create_wall_timer(
+            500ms, std::bind(&Talker::timer_callback, this));
+
+        RCLCPP_INFO(this->get_logger(), "Talker node initialized");
+    }
+
+private:
+    void timer_callback()
+    {
+        // Create a new String message
+        auto message = std_msgs::msg::String();
+        message.data = "Hello World: " + std::to_string(count_++);
+
+        // Publish the message to the 'chatter' topic
+        publisher_->publish(message);
+
+        // Log the published message
+        RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
+    }
+
+    rclcpp::TimerBase::SharedPtr timer_;
+    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;
+    size_t count_;
+};
+
+int main(int argc, char * argv[])
+{
+    rclcpp::init(argc, argv);
+    rclcpp::spin(std::make_shared<Talker>());
+    rclcpp::shutdown();
+    return 0;
+}
+```
+
+### Subscriber Node (listener.cpp)
+
+```cpp
+#include <memory>
+
+#include "rclcpp/rclcpp.hpp"
+#include "std_msgs/msg/string.hpp"
+
+class Listener : public rclcpp::Node
+{
+public:
+    Listener()
+    : Node("listener")
+    {
+        // Create a subscription to the 'chatter' topic
+        subscription_ = this->create_subscription<std_msgs::msg::String>(
+            "chatter",
+            10,
+            [this](const std_msgs::msg::String::SharedPtr msg) {
+                // Lambda callback to process incoming messages
+                RCLCPP_INFO(this->get_logger(), "I heard: '%s'", msg->data.c_str());
+            });
+
+        RCLCPP_INFO(this->get_logger(), "Listener node initialized");
+    }
+
+private:
+    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
+};
+
+int main(int argc, char * argv[])
+{
+    rclcpp::init(argc, argv);
+    rclcpp::spin(std::make_shared<Listener>());
+    rclcpp::shutdown();
+    return 0;
+}
+```
+
+## Running the Example
+
+### Prerequisites
+- ROS 2 Humble Hawksbill (or later) installed
+- ROS 2 environment sourced: `source /opt/ros/humble/setup.bash`
+
+### Steps
+
+1. **Create a new package** (if not already done):
+   ```bash
+   mkdir -p ~/ros2_ws/src
+   cd ~/ros2_ws/src
+   ros2 pkg create --build-type ament_python py_pubsub
+   ```
+
+2. **Copy the Python code** to the appropriate files in your package:
+   - Copy talker code to `py_pubsub/py_pubsub/talker.py`
+   - Copy listener code to `py_pubsub/py_pubsub/listener.py`
+
+3. **Make the files executable**:
+   ```bash
+   chmod +x py_pubsub/py_pubsub/talker.py
+   chmod +x py_pubsub/py_pubsub/listener.py
+   ```
+
+4. **Build the package**:
+   ```bash
+   cd ~/ros2_ws
+   colcon build --packages-select py_pubsub
+   source install/setup.bash
+   ```
+
+5. **Run the publisher** in one terminal:
+   ```bash
+   ros2 run py_pubsub talker
+   ```
+
+6. **Run the subscriber** in another terminal:
+   ```bash
+   ros2 run py_pubsub listener
+   ```
+
+## Expected Output
+
+When both nodes are running, you should see the publisher sending messages:
+```
+[INFO] [1612345678.123456789] [talker]: Publishing: "Hello World: 0"
+[INFO] [1612345678.623456789] [talker]: Publishing: "Hello World: 1"
+```
+
+And the subscriber receiving them:
+```
+[INFO] [1612345678.223456789] [listener]: I heard: "Hello World: 0"
+[INFO] [1612345678.723456789] [listener]: I heard: "Hello World: 1"
+```
+
+## ASCII Diagrams: Communication Patterns
+
+### Publisher-Subscriber Pattern
+
+```
++-------------+                    +-------------+
+|   Node A    |                    |   Node B    |
+| (Publisher) |                    |(Subscriber) |
+|             |     "chatter"      |             |
+|  Publish    |--------------------->   Subscribe |
+|  Message    |      Topic         |   Callback  |
++-------------+                    +-------------+
+      |                                  |
+      |    Message Flow                  |
+      +----------------------------------+
+```
+
+### Overall Architecture
+
+```
+                   DDS Middleware Layer
+        +--------------------------------------+
+        |                                      |
+        |    +---------+     +---------+       |
+        |    |         |     |         |       |
+        |    | Node C  |<--->| Node D  |       |
+        |    | (Sensor)|     |(Planner)|       |
+        |    |         |     |         |       |
+        |    +---------+     +---------+       |
+        |         |               |             |
+        |    +---------+     +---------+       |
+        |    |         |     |         |       |
+        |    | Node A  |<--->| Node B  |       |
+        |    |(Driver) |     | (Ctrl)  |       |
+        |    |         |     |         |       |
+        |    +---------+     +---------+       |
+        |                                      |
+        +--------------------------------------+
+```
+
+## Key Concepts Demonstrated
+
+1. **Node Creation**: How to create ROS 2 nodes in both Python and C++
+2. **Publisher**: Creating a publisher with a specific topic and message type
+3. **Subscriber**: Creating a subscription with a callback function
+4. **Timer**: Using timers for periodic message publishing
+5. **Logging**: Proper logging practices in ROS 2
+6. **Cleanup**: Proper resource cleanup when nodes are destroyed
+
+This example forms the foundation for more complex ROS 2 applications and demonstrates the asynchronous, decoupled nature of topic-based communication.
