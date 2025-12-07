@@ -37,7 +37,16 @@
       "mcp__github__get_me",
       "mcp__github__create_repository",
       "Bash(git init)",
-      "Bash(git add .)"
+      "Bash(git add .)",
+      "Bash(git config user.name \"Mudasser Haryani\")",
+      "Bash(git config user.email \"mudasserharyani2003@gmail.com\")",
+      "Bash(git commit -m \"Initial commit: AI-NATIVE BOOK - Physical AI & Humanoid Robotics Course\n\n- Created Next.js 15 frontend with TypeScript, Tailwind CSS, and MDX\n- Implemented responsive design with dark mode support\n- Added home page, chapters index, and ROS2 chapter\n- Set up proper routing and navigation\n- Created MDX-based content structure for book chapters\")",
+      "Bash(git remote add origin https://github.com/MudasserHaryani/ai-native-book.git)",
+      "Bash(git branch -M main)",
+      "Bash(git push -u origin main)",
+      "Bash(git fetch origin)",
+      "Bash(git add .claude/settings.local.json)",
+      "Bash(git commit -m \"Update settings\")"
     ],
     "deny": [],
     "ask": []
