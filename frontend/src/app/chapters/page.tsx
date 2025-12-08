@@ -1,70 +1,138 @@
-import Link from "next/link";
+import Link from 'next/link';
 
 export default function ChaptersIndex() {
   const chapters = [
     {
       id: "ros2-nervous-system",
       title: "ROS 2 – Robotic Nervous System",
-      description: "Learn the Robot Operating System 2, the communication backbone for robotic applications."
+      description: "Learn the Robot Operating System 2, the communication backbone for robotic applications.",
+      sections: [
+        { title: "Introduction", path: "/chapters/ros2-nervous-system" },
+        { title: "Nodes, Topics, Services", path: "/chapters/ros2-nervous-system/nodes-topics-services" },
+        { title: "Services & Actions", path: "/chapters/ros2-nervous-system/services-actions" },
+      ]
     },
     {
       id: "gazebo-unity",
       title: "Gazebo & Unity – Digital Twin",
-      description: "Master simulation environments for testing and validating robotic systems."
+      description: "Master simulation environments for testing and validating robotic systems.",
+      sections: []
     },
     {
       id: "nvidia-isaac",
       title: "NVIDIA Isaac – AI Robot Brain",
-      description: "Explore NVIDIA's platform for developing AI-powered robotic applications."
+      description: "Explore NVIDIA's platform for developing AI-powered robotic applications.",
+      sections: []
     },
     {
       id: "vla",
       title: "Vision-Language-Action (VLA)",
-      description: "Understand multimodal AI systems that combine vision, language, and action."
+      description: "Understand multimodal AI systems that combine vision, language, and action.",
+      sections: []
     }
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <header className="mb-12 text-center">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-          Book Chapters
-        </h1>
-        <p className="text-lg text-gray-600 dark:text-gray-300">
-          Explore the complete course on Physical AI & Humanoid Robotics
-        </p>
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+      <header className="bg-white dark:bg-gray-800 shadow-sm">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              className="text-xl font-bold text-gray-900 dark:text-white"
+            >
+              Physical AI & Humanoid Robotics
+            </Link>
+            <nav>
+              <ul className="flex space-x-6">
+                <li>
+                  <Link
+                    href="/"
+                    className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/chapters"
+                    className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors"
+                  >
+                    Chapters
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
       </header>
 
-      <div className="space-y-6">
-        {chapters.map((chapter) => (
-          <div
-            key={chapter.id}
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
-          >
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-              {chapter.title}
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-4">
-              {chapter.description}
-            </p>
-            <Link
-              href={`/chapters/${chapter.id}`}
-              className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+      <main className="container mx-auto px-4 py-8">
+        <header className="mb-12 text-center">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+            Book Chapters
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-300">
+            Explore the complete course on Physical AI & Humanoid Robotics
+          </p>
+        </header>
+
+        <div className="space-y-6">
+          {chapters.map((chapter) => (
+            <div
+              key={chapter.id}
+              className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
             >
-              Read Chapter
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4 ml-2"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                {chapter.title}
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">
+                {chapter.description}
+              </p>
+
+              {chapter.sections.length > 0 && (
+                <div className="mb-4">
+                  <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Sections:</h3>
+                  <ul className="space-y-1">
+                    {chapter.sections.map((section, idx) => (
+                      <li key={idx} className="ml-2">
+                        <Link
+                          href={section.path}
+                          className="text-blue-600 hover:underline dark:text-blue-400 text-sm"
+                        >
+                          • {section.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <Link
+                href={`/chapters/${chapter.id}`}
+                className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-        ))}
-      </div>
+                Read Chapter
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 ml-2"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </div>
+          ))}
+        </div>
+      </main>
+
+      <footer className="mt-16 py-8 border-t border-gray-200 dark:border-gray-700">
+        <div className="container mx-auto px-4 text-center text-gray-500 dark:text-gray-400">
+          <p>© {new Date().getFullYear()} AI-NATIVE BOOK - Physical AI & Humanoid Robotics</p>
+        </div>
+      </footer>
     </div>
   );
 }

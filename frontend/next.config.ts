@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   experimental: {
     mdxRs: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/chapters",
+        destination: "/chapters/",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
