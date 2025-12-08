@@ -11,7 +11,7 @@
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "website/build/$1"
+      "dest": "/website/build/$1"
     }
   ]
 }
