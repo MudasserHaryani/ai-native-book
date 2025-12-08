@@ -1,36 +1,78 @@
+import fs from 'fs';
+import path from 'path';
 import Link from 'next/link';
 
-export default function ChaptersIndex() {
-  const chapters = [
-    {
-      id: "ros2-nervous-system",
-      title: "ROS 2 – Robotic Nervous System",
-      description: "Learn the Robot Operating System 2, the communication backbone for robotic applications.",
-      sections: [
-        { title: "Introduction", path: "/chapters/ros2-nervous-system" },
-        { title: "Nodes, Topics, Services", path: "/chapters/ros2-nervous-system/nodes-topics-services" },
-        { title: "Services & Actions", path: "/chapters/ros2-nervous-system/services-actions" },
-      ]
-    },
-    {
-      id: "gazebo-unity",
-      title: "Gazebo & Unity – Digital Twin",
-      description: "Master simulation environments for testing and validating robotic systems.",
-      sections: []
-    },
-    {
-      id: "nvidia-isaac",
-      title: "NVIDIA Isaac – AI Robot Brain",
-      description: "Explore NVIDIA's platform for developing AI-powered robotic applications.",
-      sections: []
-    },
-    {
-      id: "vla",
-      title: "Vision-Language-Action (VLA)",
-      description: "Understand multimodal AI systems that combine vision, language, and action.",
-      sections: []
+async function getChapters() {
+  const contentDir = path.join(process.cwd(), 'content', 'chapters');
+
+  if (!fs.existsSync(contentDir)) {
+    return [];
+  }
+
+  const chapterDirs = fs.readdirSync(contentDir, { withFileTypes: true })
+    .filter(dirent => dirent.isDirectory())
+    .map(dirent => dirent.name);
+
+  const chapters = [];
+
+  for (const chapterDir of chapterDirs) {
+    const chapterPath = path.join(contentDir, chapterDir);
+    const indexPath = path.join(chapterPath, 'index.md');
+
+    if (fs.existsSync(indexPath)) {
+      const fileContent = fs.readFileSync(indexPath, 'utf8');
+      // Extract frontmatter if available
+      const frontmatterMatch = fileContent.match(/^---\n([\s\S]*?)\n---/);
+      let description = 'Learn more about this topic.';
+
+      if (frontmatterMatch) {
+        const frontmatter = frontmatterMatch[1];
+        const descriptionMatch = frontmatter.match(/description:\s*["'](.*)["']/);
+        if (descriptionMatch) {
+          description = descriptionMatch[1];
+        }
+      }
+
+      const files = fs.readdirSync(chapterPath)
+        .filter(file => file.endsWith('.md'));
+
+      const sections = [];
+
+      // Add other markdown files as sections
+      for (const file of files) {
+        if (file !== 'index.md' && file.endsWith('.md')) {
+          const fileNameWithoutExt = file.replace('.md', '');
+          const title = fileNameWithoutExt
+            .split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+
+          sections.push({
+            title: title,
+            path: `/chapters/${chapterDir}/${fileNameWithoutExt}`
+          });
+        }
+      }
+
+      const title = chapterDir
+        .split('-')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+
+      chapters.push({
+        id: chapterDir,
+        title: title,
+        description: description,
+        sections: sections
+      });
     }
-  ];
+  }
+
+  return chapters;
+}
+
+export default async function ChaptersIndex() {
+  const chapters = await getChapters();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">

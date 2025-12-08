@@ -53,7 +53,9 @@
       "Bash(git commit -m \"Remove Docusaurus website directory to fix duplicate frontend issue\n\n- Removed /website directory which contained legacy Docusaurus app\n- Kept /frontend directory with Next.js 15 implementation as per constitution\n- This resolves the Vercel deployment 404 error caused by multiple frontend apps\")",
       "Bash(git push origin main)",
       "Bash(npm install gray-matter next-mdx-remote)",
-      "Bash(npm install --save-dev @types/gray-matter)"
+      "Bash(npm install --save-dev @types/gray-matter)",
+      "Bash(git commit -m \"Restore original layout with sidebar, fix ''Read Chapter'' routing\n\n- Implement proper MDX content rendering from /content/chapters/\n- Add sidebar navigation for chapter sections\n- Fix routing for all chapter pages\n- Restore header, footer, and navigation structure\n- Use next-mdx-remote for safe MDX rendering\")",
+      "Bash(pkill -f \"npm run dev\")"
     ],
     "deny": [],
     "ask": []
