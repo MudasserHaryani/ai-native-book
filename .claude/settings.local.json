@@ -46,7 +46,11 @@
       "Bash(git push -u origin main)",
       "Bash(git fetch origin)",
       "Bash(git add .claude/settings.local.json)",
-      "Bash(git commit -m \"Update settings\")"
+      "Bash(git commit -m \"Update settings\")",
+      "Bash(git push -u origin main --verbose)",
+      "Bash(rm -rf website)",
+      "Bash(git add -A)",
+      "Bash(git commit -m \"Remove Docusaurus website directory to fix duplicate frontend issue\n\n- Removed /website directory which contained legacy Docusaurus app\n- Kept /frontend directory with Next.js 15 implementation as per constitution\n- This resolves the Vercel deployment 404 error caused by multiple frontend apps\")"
     ],
     "deny": [],
     "ask": []
