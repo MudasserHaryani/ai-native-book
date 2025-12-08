@@ -1,0 +1,60 @@
+import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
+
+// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+/**
+ * Creating a sidebar enables you to:
+ - create an ordered group of docs
+ - render a sidebar for each doc of that group
+ - provide next/previous navigation
+
+ The sidebars can be generated from the filesystem, or explicitly defined here.
+
+ Create as many sidebars as you want.
+ */
+const sidebars: SidebarsConfig = {
+  // Sidebar for the book chapters
+  tutorialSidebar: [
+    {
+      type: 'category',
+      label: 'Physical AI & Humanoid Robotics',
+      items: [
+        {
+          type: 'category',
+          label: 'ROS 2 - Robotic Nervous System',
+          items: [
+            'ros2-nervous-system/index',
+            'ros2-nervous-system/nodes-topics-services',
+            'ros2-nervous-system/services-actions',
+            'ros2-nervous-system/practical-examples',
+            'ros2-nervous-system/advanced-patterns',
+            'ros2-nervous-system/examples/pubsub-example',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Gazebo & Unity - Digital Twin',
+          items: [
+            'gazebo-unity/index',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'NVIDIA Isaac - AI Robot Brain',
+          items: [
+            'nvidia-isaac/index',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Vision-Language-Action (VLA)',
+          items: [
+            'vla/index',
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export default sidebars;

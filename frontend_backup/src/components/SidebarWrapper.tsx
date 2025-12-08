@@ -72,11 +72,11 @@ async function getSidebarItems() {
   return sidebarItems;
 }
 
-export default async function SidebarContent({ pathname }: { pathname: string }) {
+export default async function SidebarWrapper() {
   const sidebarItems = await getSidebarItems();
 
   return (
-    <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-shrink-0 hidden md:block">
+    <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-shrink-0 hidden md:block" id="sidebar-container">
       <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Chapters</h2>
       </div>
@@ -92,11 +92,8 @@ export default async function SidebarContent({ pathname }: { pathname: string })
                   <li key={itemIndex}>
                     <Link
                       href={item.href}
-                      className={`block px-3 py-2 rounded-md text-sm ${
-                        pathname === item.href
-                          ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-100'
-                          : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                      }`}
+                      className="block px-3 py-2 rounded-md text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      id={`sidebar-link-${item.href.replace(/\//g, '-').replace(/-/g, '_')}`}
                     >
                       {item.title}
                     </Link>
@@ -107,6 +104,32 @@ export default async function SidebarContent({ pathname }: { pathname: string })
           ))}
         </ul>
       </nav>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
+            (function() {
+              // Get the current path
+              const currentPath = window.location.pathname;
+
+              // Find all sidebar links
+              const links = document.querySelectorAll('#sidebar-container a');
+
+              // Remove active class from all links
+              links.forEach(link => {
+                link.classList.remove('bg-blue-100', 'text-blue-700', 'dark:bg-blue-900', 'dark:text-blue-100');
+                link.classList.add('text-gray-700', 'dark:text-gray-300');
+              });
+
+              // Find the link that matches the current path and add active class
+              const activeLink = document.querySelector(\`a[href="\${currentPath}"]\`);
+              if (activeLink) {
+                activeLink.classList.remove('text-gray-700', 'dark:text-gray-300');
+                activeLink.classList.add('bg-blue-100', 'text-blue-700', 'dark:bg-blue-900', 'dark:text-blue-100');
+              }
+            })();
+          `
+        }}
+      />
     </div>
   );
 }

@@ -55,7 +55,21 @@
       "Bash(npm install gray-matter next-mdx-remote)",
       "Bash(npm install --save-dev @types/gray-matter)",
       "Bash(git commit -m \"Restore original layout with sidebar, fix ''Read Chapter'' routing\n\n- Implement proper MDX content rendering from /content/chapters/\n- Add sidebar navigation for chapter sections\n- Fix routing for all chapter pages\n- Restore header, footer, and navigation structure\n- Use next-mdx-remote for safe MDX rendering\")",
-      "Bash(pkill -f \"npm run dev\")"
+      "Bash(pkill -f \"npm run dev\")",
+      "Bash(git commit -m \"Fix Chapter Routing & Restore Full Book Content\n\n- Implement dynamic routing with [slug]/page.tsx and [...slug]/page.tsx to handle any chapter path\n- Create dynamic sidebar that reads available chapters from content directory\n- Update chapters index page to dynamically list all available chapters\n- Add placeholder content for missing chapters (gazebo-unity, nvidia-isaac, vla)\n- Remove hardcoded chapter routes and replace with dynamic system\n- Ensure all MDX content renders properly with custom components\n- Fix ''Read Chapter'' functionality to work for all chapters and sections\n\nThis resolves the 404 errors and empty content issues reported by the user.\")",
+      "Bash(tasklist)",
+      "Bash(findstr node)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :3000)",
+      "Bash(taskkill /PID 14580 /F)",
+      "Bash(powershell -Command \"Stop-Process -Id 14580 -Force\")",
+      "Bash(PORT=3000 npm run dev)",
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(powershell -Command \"Stop-Process -Name node -Force\")",
+      "Bash(rm -rf frontend)",
+      "Bash(npm run build)",
+      "Bash(npm run clear)",
+      "Bash(npm run serve)"
     ],
     "deny": [],
     "ask": []
